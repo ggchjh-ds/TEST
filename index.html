@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내가 만약 향수라면? - MBTI 테스트</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              pastel: { pink: '#fce4ec', blue: '#e3f2fd', purple: '#f3e5f5', green: '#e8f5e9', yellow: '#fffde7' }
+            },
+            fontFamily: { sans: ['Pretendard', 'sans-serif'] }
+          }
+        }
+      }
+    </script>
+
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <style>
+        @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+            background-attachment: fixed;
+            color: #333;
+            font-family: 'Pretendard', sans-serif;
+        }
+
+        .glass { background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.4); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+        .glass-card { background: rgba(255, 255, 255, 0.4); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); border-radius: 1rem; }
+        .glass-button { background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); transition: all 0.3s ease; cursor: pointer; }
+        .glass-button:hover { background: rgba(255, 255, 255, 0.7); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const questions = [
+            { id: 1, text: "주말 오후, 나에게 향수를 뿌릴 일이 생긴다면?", options: [{ text: "친구들과의 신나는 파티! 생기 있는 향", value: "E" }, { text: "나만의 조용한 휴식 시간, 차분한 향", value: "I" }] },
+            { id: 2, text: "새로운 향수를 사러 매장에 갔을 때 나는?", options: [{ text: "직원과 어울리는 향에 대해 이야기하며 추천받는다.", value: "E" }, { text: "혼자서 조용히 시향지를 맡아보며 고민한다.", value: "I" }] },
+            { id: 3, text: "향수를 뿌리고 나간 날, 누군가 향이 좋다고 물어본다면?", options: [{ text: "기뻐하며 어떤 향수인지 자세히 알려준다.", value: "E" }, { text: "쑥스러워하며 짧게 고맙다고만 한다.", value: "I" }] },
+            { id: 4, text: "향수의 설명을 읽을 때 더 끌리는 문구는?", options: [{ text: "'상큼한 레몬과 달콤한 바닐라가 섞인 실용적인 향'", value: "S" }, { text: "'새벽 이슬을 머금은 신비로운 비밀의 숲속 향'", value: "N" }] },
+            { id: 5, text: "새로운 향수를 고르는 기준은?", options: [{ text: "내 평소 스타일과 어울리는지, 지속력은 어떤지", value: "S" }, { text: "이 향수가 나에게 어떤 이미지와 영감을 줄 것인지", value: "N" }] },
+            { id: 6, text: "비 오는 날 어울리는 향수를 고른다면?", options: [{ text: "비 냄새를 덮어줄 수 있는 상쾌한 향", value: "S" }, { text: "비 오는 날의 센치한 분위기와 어울리는 아련한 향", value: "N" }] },
+            { id: 7, text: "친구가 향수를 선물해 주었을 때 나의 첫 반응은?", options: [{ text: "와, 이거 지속력 좋고 내가 필요했던 건데!", value: "T" }, { text: "내 이미지를 생각하면서 골라준 마음이 너무 감동이야!", value: "F" }] },
+            { id: 8, text: "내가 향수를 뿌리는 가장 큰 이유는?", options: [{ text: "나의 이미지를 깔끔하게 관리하기 위해서", value: "T" }, { text: "그날의 기분과 감정을 표현하기 위해서", value: "F" }] },
+            { id: 9, text: "향수가 생각보다 별로일 때 친구가 어떠냐고 묻는다면?", options: [{ text: "객관적으로 나랑은 안 맞는 점을 이야기해준다.", value: "T" }, { text: "선물해준 성의를 생각해 일단 좋다고 한다.", value: "F" }] },
+            { id: 10, text: "외출 전 향수를 뿌리는 타이밍은?", options: [{ text: "항상 나가기 전 정해진 시간에 뿌린다.", value: "J" }, { text: "생각날 때 뿌리거나 까먹고 그냥 나갈 때도 있다.", value: "P" }] },
+            { id: 11, text: "향수병을 보관하는 방법은?", options: [{ text: "크기나 색상별로 예쁘게 진열해 둔다.", value: "J" }, { text: "화장대 위나 가방 속 등 손 닿는 곳에 둔다.", value: "P" }] },
+            { id: 12, text: "다음 달 향수 구매 계획은?", options: [{ text: "어떤 브랜드의 어떤 향을 살지 미리 정해두었다.", value: "J" }, { text: "길을 걷다 우연히 좋은 향을 발견하면 산다.", value: "P" }] }
+        ];
+
+        const results = {
+            ISTJ: { name: "클래식 화이트 셔츠", desc: "깔끔하고 정돈된 비누향. 변함없는 클래식함이 당신의 매력입니다.", color: "bg-blue-100" },
+            ISFJ: { name: "코지 코튼 블랭킷", desc: "따뜻한 햇살에 말린 포근한 면 냄새. 다정하고 섬세한 당신을 닮았어요.", color: "bg-pink-100" },
+            INFJ: { name: "미드나잇 인센스", desc: "깊은 밤의 차분한 절간 향. 몽환적이고 속 깊은 당신만의 분위기.", color: "bg-purple-100" },
+            INTJ: { name: "블랙 티 앤 베티버", desc: "지적이고 서늘한 블랙티 향. 차갑지만 묘한 끌림을 줍니다.", color: "bg-gray-200" },
+            ISTP: { name: "시크 메탈릭 우드", desc: "건조한 나무와 차가운 메탈의 조화. 무심한 듯 쿨한 매력이 돋보여요.", color: "bg-slate-200" },
+            ISFP: { name: "블루밍 피오니", desc: "부드럽고 달콤한 작약 향. 예술적이고 감수성 풍부한 당신을 위한 향수.", color: "bg-pink-200" },
+            INFP: { name: "은은한 우디 레인", desc: "새벽 비가 내린 뒤 숲속의 젖은 흙내음. 감성적이고 낭만적인 당신에게 딱 맞아요.", color: "bg-green-100" },
+            INTP: { name: "페이퍼 블랑", desc: "오래된 책에서 나는 바닐라와 종이 향. 지적 호기심이 넘치는 당신과 어울려요.", color: "bg-yellow-100" },
+            ESTP: { name: "시트러스 스플래시", desc: "톡 쏘는 탄산처럼 상큼한 자몽 향. 유쾌하고 에너제틱한 에너지를 발산합니다.", color: "bg-orange-100" },
+            ESFP: { name: "스파클링 베리 파티", desc: "달콤하고 통통 튀는 베리 향. 어디서나 주목받는 당신의 사랑스러움!", color: "bg-red-100" },
+            ENFP: { name: "트로피컬 썬샤인", desc: "햇살 가득 머금은 열대 과일 향. 긍정적이고 자유로운 영혼의 소유자.", color: "bg-yellow-200" },
+            ENTP: { name: "스파이시 페퍼 진", desc: "알싸한 후추와 시원한 진의 조화. 독창적이고 재치 있는 매력을 더해줍니다.", color: "bg-teal-100" },
+            ESTJ: { name: "크리스프 시더우드", desc: "곧게 뻗은 삼나무의 단단한 향. 책임감 강하고 리더십 있는 당신.", color: "bg-green-200" },
+            ESFJ: { name: "스위트 피치 티", desc: "달콤하고 친근한 복숭아 홍차 향. 주변을 챙기는 따뜻한 마음씨를 가졌어요.", color: "bg-orange-200" },
+            ENFJ: { name: "웜 플로럴 브리즈", desc: "바람에 실려오는 부드러운 꽃향기. 사람들을 이끄는 부드러운 카리스마.", color: "bg-rose-100" },
+            ENTJ: { name: "임페리얼 오우드", desc: "강렬하고 묵직한 오우드 나무 향. 목표를 향해 나아가는 당당함이 느껴집니다.", color: "bg-amber-100" }
+        };
+
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        function Home({ onStart }) {
+            return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="flex flex-col items-center justify-center min-h-screen p-6 text-center">
+                    <div className="glass-card p-10 max-w-md w-full">
+                        <h2 className="text-xl text-gray-500 mb-2 font-light tracking-widest">MBTI TEST</h2>
+                        <h1 className="text-4xl font-bold text-gray-800 mb-6 drop-shadow-sm">내가 만약 향수라면?</h1>
+                        <p className="text-gray-600 mb-10 leading-relaxed">당신의 일상과 취향을 향기로 표현한다면<br />어떤 향기가 날까요?</p>
+                        <button onClick={onStart} className="glass-button w-full py-4 rounded-full text-lg font-medium text-gray-800">나만의 향기 찾기</button>
+                    </div>
+                </motion.div>
+            );
+        }
+
+        function Question({ step, onAnswer }) {
+            const currentQ = questions[step];
+            const progress = ((step + 1) / questions.length) * 100;
+            return (
+                <motion.div key={step} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="flex flex-col items-center justify-center min-h-screen p-6 max-w-lg mx-auto w-full">
+                    <div className="w-full bg-white/30 rounded-full h-2.5 mb-10 overflow-hidden">
+                        <div className="bg-white/80 h-2.5 rounded-full transition-all duration-500" style={{ width: `${progress}%` }}></div>
+                    </div>
+                    <div className="text-center mb-10 w-full">
+                        <span className="text-sm font-medium text-gray-500 mb-3 block">Q {step + 1} / {questions.length}</span>
+                        <h2 className="text-2xl font-semibold text-gray-800 break-keep">{currentQ.text}</h2>
+                    </div>
+                    <div className="flex flex-col gap-4 w-full">
+                        {currentQ.options.map((opt, idx) => (
+                            <button key={idx} onClick={() => onAnswer(opt.value)} className="glass-button p-5 rounded-2xl text-left text-gray-700 hover:text-gray-900 leading-relaxed text-lg">{opt.text}</button>
+                        ))}
+                    </div>
+                </motion.div>
+            );
+        }
+
+        function Loading({ onComplete }) {
+            useEffect(() => {
+                const timer = setTimeout(() => onComplete(), 2500);
+                return () => clearTimeout(timer);
+            }, [onComplete]);
+            return (
+                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex flex-col items-center justify-center min-h-screen p-6 text-center">
+                    <div className="glass-card p-12 flex flex-col items-center rounded-full aspect-square justify-center">
+                        <div className="w-16 h-16 border-4 border-white/50 border-t-white rounded-full animate-spin mb-6"></div>
+                        <p className="text-lg text-gray-700 font-medium tracking-wide">당신의 향을<br/>조향하는 중입니다...</p>
+                    </div>
+                </motion.div>
+            );
+        }
+
+        function Result({ mbti, onReset }) {
+            const resultData = results[mbti] || results['INFP'];
+            const handleCopyLink = () => { alert('링크가 복사되었습니다!'); };
+            const handleKakaoShare = () => { alert('카카오톡 공유 기능은 개발 환경 임시 UI입니다.'); };
+
+            return (
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center min-h-screen p-6 py-12 max-w-md mx-auto w-full">
+                    <div className={`glass-card w-full overflow-hidden flex flex-col items-center p-8 ${resultData.color} bg-opacity-30`}>
+                        <div className="text-sm font-semibold tracking-widest text-gray-500 mb-2">당신의 향수 타입</div>
+                        <div className="text-4xl font-bold text-gray-800 mb-6 text-center break-keep">{resultData.name}</div>
+                        <div className="w-48 h-48 rounded-full bg-white/50 shadow-inner flex items-center justify-center mb-8 border border-white/60">
+                            <span className="text-4xl">✨</span>
+                        </div>
+                        <p className="text-gray-700 text-center leading-relaxed text-lg mb-4">{resultData.desc}</p>
+                        <div className="text-sm text-gray-500 bg-white/40 px-4 py-2 rounded-full mb-4 font-mono">Type: {mbti}</div>
+                    </div>
+                    <div className="w-full flex gap-3 mt-6">
+                        <button onClick={handleKakaoShare} className="flex-1 bg-[#FEE500] hover:bg-[#F4DC00] text-[#000000] py-4 rounded-2xl font-bold flex items-center justify-center gap-2 transition-colors shadow-sm">
+                            카카오톡 공유
+                        </button>
+                        <button onClick={handleCopyLink} className="glass-button p-4 rounded-2xl flex items-center justify-center px-6 font-bold text-gray-700">
+                            링크 복사
+                        </button>
+                    </div>
+                    <button onClick={onReset} className="mt-6 text-gray-500 hover:text-gray-800 flex items-center gap-2 underline underline-offset-4">
+                        테스트 다시하기
+                    </button>
+                </motion.div>
+            );
+        }
+
+        function App() {
+            const [stage, setStage] = useState('home');
+            const [step, setStep] = useState(0);
+            const [answers, setAnswers] = useState([]);
+
+            const handleStart = () => { setStage('question'); setStep(0); setAnswers([]); };
+            const handleAnswer = (value) => {
+                const newAnswers = [...answers, value];
+                setAnswers(newAnswers);
+                if (step < 11) { setStep(step + 1); } 
+                else { setStage('loading'); }
+            };
+            const handleLoadingComplete = () => setStage('result');
+            
+            const calculateMBTI = () => {
+                if (answers.length !== 12) return 'INFP';
+                const counts = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+                answers.forEach(a => counts[a]++);
+                return (counts.E > counts.I ? 'E' : 'I') + (counts.S > counts.N ? 'S' : 'N') + (counts.T > counts.F ? 'T' : 'F') + (counts.J > counts.P ? 'J' : 'P');
+            };
+
+            return (
+                <div className="w-full min-h-screen overflow-x-hidden">
+                    <AnimatePresence mode="wait">
+                        {stage === 'home' && <Home key="home" onStart={handleStart} />}
+                        {stage === 'question' && <Question key="question" step={step} onAnswer={handleAnswer} />}
+                        {stage === 'loading' && <Loading key="loading" onComplete={handleLoadingComplete} />}
+                        {stage === 'result' && <Result key="result" mbti={calculateMBTI()} onReset={handleStart} />}
+                    </AnimatePresence>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
